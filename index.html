@@ -33,7 +33,50 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
+<script>
+/* ارتباط از طریق سرور واسط (MQTT روی WebSocket)؛ رقم اول کد بازی، شماره سرور است */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+class Peer{
+  constructor(id){this.host=!!id;this.id=id||'p-'+Math.random().toString(36).slice(2,12);this.h={};this.conns=new Map();this.mq=null;this.dead=false;
+    this.beat=setInterval(()=>this.tick(),3000);
+    if(this.host)this.link(id,()=>this.emit('open'));else setTimeout(()=>this.emit('open'),0)}
+  on(n,f){this.h[n]=f}
+  emit(n,a){if(!this.dead&&this.h[n])this.h[n](a)}
+  topic(id){return'navidi-hr-ladder/v2/'+id}
+  link(hostId,ready){
+    const url=BROKERS[(+hostId.split('-')[1][0]||1)-1]||BROKERS[0];let first=true;
+    const mq=this.mq=mqtt.connect(url,{connectTimeout:8000,reconnectPeriod:2000,keepalive:30});
+    const fail=setTimeout(()=>{if(first)this.emit('error',{type:'network'})},9000);
+    mq.on('connect',()=>mq.subscribe(this.topic(this.id),{qos:1},e=>{if(!e&&first){first=false;clearTimeout(fail);ready()}}));
+    mq.on('message',(t,b)=>{let m;try{m=JSON.parse(b.toString())}catch(e){return}this.recv(m)});
+    mq.on('error',()=>{});
+  }
+  pub(to,m){if(this.mq)this.mq.publish(this.topic(to),JSON.stringify(m),{qos:1})}
+  make(to,cid){const s=this,c={to,cid,open:false,h:{},seen:Date.now(),born:Date.now(),
+      on(n,f){this.h[n]=f},send(d){if(this.open)s.pub(to,{k:'data',cid,d})},
+      close(){if(this.open)s.pub(to,{k:'bye',cid});s.drop(this,false)}};
+    this.conns.set(cid,c);return c}
+  drop(c,notify){const was=c.open;c.open=false;this.conns.delete(c.cid);if(notify&&was&&c.h.close)c.h.close()}
+  recv(m){let c=this.conns.get(m.cid);
+    if(m.k==='syn'&&this.host){if(!c){c=this.make(m.from,m.cid);c.open=true;this.emit('connection',c)}this.pub(m.from,{k:'ok',cid:m.cid});return}
+    if(!c){if(m.k==='ping')this.pub(m.from,{k:'bye',cid:m.cid});return}
+    c.seen=Date.now();
+    if(m.k==='ok'){if(!c.open){c.open=true;c.h.open&&c.h.open()}}
+    else if(m.k==='data')c.h.data&&c.h.data(m.d);
+    else if(m.k==='ping')this.pub(c.to,{k:'pong',cid:c.cid});
+    else if(m.k==='bye')this.drop(c,true)}
+  tick(){const now=Date.now();this.conns.forEach(c=>{
+    if(!c.open){if(!this.host){if(now-c.born>12000){this.conns.delete(c.cid);this.emit('error',{type:'peer-unavailable'})}else this.pub(c.to,{k:'syn',cid:c.cid,from:this.id})}return}
+    if(now-c.seen>20000)this.drop(c,true);else if(!this.host)this.pub(c.to,{k:'ping',cid:c.cid,from:this.id})})}
+  connect(to){this.conns.forEach(c=>this.conns.delete(c.cid));
+    const c=this.make(to,Math.random().toString(36).slice(2,12)),hello=()=>this.pub(to,{k:'syn',cid:c.cid,from:this.id});
+    if(!this.mq)this.link(to,()=>{c.born=Date.now();this.conns.forEach(x=>this.pub(x.to,{k:'syn',cid:x.cid,from:this.id}))});
+    else if(this.mq.connected)hello();
+    return c}
+  destroy(){this.dead=true;clearInterval(this.beat);this.mq&&this.mq.end(true)}
+}
+</script>
 <script>
 /* ====== سوال‌ها: l=سطح، s=زمان (ثانیه)، o=گزینه‌ها، c=اندیس گزینه صحیح (از صفر) — آزادانه ویرایش کنید ====== */
 const QUESTIONS=[
@@ -66,18 +109,19 @@ function home(){
   const code=h('input',{placeholder:'کد بازی (۴ رقم)',inputmode:'numeric',maxlength:4,value:c});
   show(h('div',{class:'card c'},h('h2',{},'🎯 نردبان هوشمندی منابع انسانی'),h('p',{class:'meta'},'دوازده پله از آسان تا قله؛ با پاسخ نادرست «مشاور» می‌شوید و ادامه می‌دهید.'),name,code,
     h('button',{onclick:()=>{const n=name.value.trim(),k=code.value.trim();if(!n||k.length!==4){alert('نام و کد ۴ رقمی را وارد کنید');return}startPlayer(n,k)}},'ورود به بازی')),
-    h('div',{class:'c'},h('button',{class:'sec',onclick:startHost},'من مدرس هستم (ساخت بازی)')));
+    h('div',{class:'c'},h('button',{class:'sec',onclick:()=>startHost(0)},'من مدرس هستم (ساخت بازی)')));
 }
 
 /* ---------- مدرس (میزبان) ---------- */
 const G={phase:'lobby',players:new Map(),qi:-1,opts:[],correct:0,endAt:0,timer:null,res:null,code:'',stats:[]};
 let hostPeer;
-function startHost(){
+function startHost(srv){
+  srv=srv===1?1:0;
   show(h('p',{class:'c'},'در حال راه‌اندازی…'));
   if(hostPeer)hostPeer.destroy();
-  const code=String(Math.floor(1000+Math.random()*9000));
+  const code=String(srv+1)+String(Math.floor(100+Math.random()*900));
   const peer=hostPeer=new Peer('aiq-'+code);
-  peer.on('error',e=>{if(e.type==='unavailable-id')startHost();else show(h('p',{class:'c'},'خطا در اتصال ('+e.type+'). اینترنت را بررسی کنید و صفحه را دوباره باز کنید.'))});
+  peer.on('error',e=>{if(e.type==='network'&&srv===0){startHost(1)}else show(h('p',{class:'c'},'خطا در اتصال ('+e.type+'). اینترنت را بررسی کنید و صفحه را دوباره باز کنید.'))});
   peer.on('open',()=>{G.code=code;render()});
   peer.on('connection',conn=>{
     conn.on('data',d=>onData(conn,d));
@@ -177,7 +221,7 @@ function startPlayer(name,code){
     conn.on('close',retry);
   }
   peer.on('open',connect);
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){show(h('div',{class:'card c'},h('p',{},'بازی با این کد پیدا نشد؛ کد را بررسی کنید یا منتظر مدرس بمانید…'),h('button',{class:'sec',onclick:home},'بازگشت')));retry()}else retry()});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){show(h('div',{class:'card c'},h('p',{},'بازی با این کد پیدا نشد؛ کد را بررسی کنید یا منتظر مدرس بمانید…'),h('button',{class:'sec',onclick:home},'بازگشت')));retry()}else{if(!st)show(h('div',{class:'card c'},h('p',{},'اتصال به سرور برقرار نشد. اینترنت گوشی را عوض کنید؛ تلاش دوباره ادامه دارد…'),h('button',{class:'sec',onclick:()=>location.reload()},'بازگشت')))}});
   clearInterval(tm);tm=setInterval(()=>{const el=$('t');if(el&&st&&st.t==='q')el.textContent='⏱ '+Math.max(0,Math.ceil((endAt-Date.now())/1000))},500);
   function draw(){
     const s=st;let n;
