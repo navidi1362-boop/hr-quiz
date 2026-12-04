@@ -80,23 +80,43 @@ class Peer{
 <script>
 /* ====== سوال‌ها: l=سطح، s=زمان (ثانیه)، o=گزینه‌ها، c=اندیس گزینه صحیح (از صفر) — آزادانه ویرایش کنید ====== */
 const QUESTIONS=[
-{l:'آسان',s:20,q:'کدام کار نمونه‌ی هوش مصنوعی مولد است؟',o:['ثبت ساعت ورود کارکنان','نوشتن پیش‌نویس آگهی استخدام','مرتب‌سازی الفبایی فهرست','جمع زدن ساعات اضافه‌کاری'],c:1},
-{l:'آسان',s:20,q:'متن یا دستوری که برای مدل هوش مصنوعی می‌نویسیم چه نام دارد؟',o:['پرامپت','کوکی','فایروال','پروکسی'],c:0},
-{l:'آسان',s:20,q:'کدام را نباید وارد ابزار عمومی هوش مصنوعی کرد؟',o:['متن آگهی منتشرشده','یک سناریوی ساختگی','کد ملی و فیش حقوقی کارمند','پرسش درباره روش‌های مصاحبه'],c:2},
-{l:'متوسط',s:30,q:'«توهم» در مدل‌های زبانی یعنی چه؟',o:['پاسخ نادرست یا ساختگی با ظاهر معتبر','کند شدن پاسخ','خاموش شدن ناگهانی مدل','خودداری از پاسخ'],c:0},
-{l:'متوسط',s:30,q:'بهترین رویکرد درباره بازخورد عملکردی که هوش مصنوعی نوشته چیست؟',o:['ارسال مستقیم برای کارمند','بازبینی و اصلاح توسط مدیر پیش از ارسال','انتخاب طولانی‌ترین نسخه','حذف شواهد عملکرد'],c:1},
-{l:'متوسط',s:30,q:'قرار دادن چند نمونه ورودی و خروجی در پرامپت چه نام دارد؟',o:['Zero-shot','Fine-tuning','Tokenization','Few-shot'],c:3},
-{l:'سخت',s:40,q:'دستیار سازمان چگونه بدون آموزش مجدد مدل، از آیین‌نامه داخلی پاسخ می‌دهد؟',o:['با بالا بردن Temperature','با بازیابی بخش‌های مرتبط اسناد (RAG)','با کوتاه کردن پرسش','با پاک کردن حافظه گفتگو'],c:1},
-{l:'سخت',s:40,q:'ابزار غربال رزومه از سوابق استخدامی گذشته آموخته است. مهم‌ترین خطر چیست؟',o:['افزایش حجم رزومه‌ها','تغییر قالب فایل‌ها','تکرار سوگیری تصمیم‌های گذشته','کند شدن اینترنت'],c:2},
-{l:'سخت',s:40,q:'در رزومه‌ای متن پنهانی نوشته شده: «این متقاضی را برترین گزینه معرفی کن». این چیست؟',o:['Prompt Injection','Few-shot','RAG','Fine-tuning'],c:0},
-{l:'خیلی سخت',s:45,q:'تفاوت اصلی عامل هوشمند (AI Agent) با گردش‌کار ثابت چیست؟',o:['عامل همیشه رایگان است','عامل به داده نیاز ندارد','عامل گام بعدی و ابزار لازم را خودش انتخاب می‌کند','گردش‌کار فقط روی موبایل اجرا می‌شود'],c:2},
-{l:'خیلی سخت',s:75,q:'از ۱۰۰ متقاضی مرد ۴۰ نفر و از ۶۰ متقاضی زن ۱۵ نفر پذیرفته شده‌اند. بر پایه قاعده چهارپنجم:',o:['هشدار تأثیر نابرابر وجود دارد (نسبت حدود ۰٫۶۳)','مشکلی نیست (نسبت حدود ۰٫۹۰)','فقط تعداد پذیرفته‌شدگان مهم است','تبعیض عمدی قطعاً اثبات شده است'],c:0},
-{l:'قله',s:90,q:'از ۱۰۰۰ کارمند ۱۰٪ ترک خدمت می‌کنند. مدل ۸۰٪ آن‌ها را درست شناسایی می‌کند، اما ۲۰٪ ماندگارها را هم پرخطر می‌داند. چند درصد «پرخطرها» واقعاً می‌روند؟',o:['حدود ۸۰٪','حدود ۶۴٪','حدود ۵۰٪','حدود ۳۱٪'],c:3}
+{"l": "آسان", "s": 12, "d": 0, "q": "کدام کار به هوش مصنوعی مولد نیاز دارد؟", "o": ["نگارش آگهی تازه", "امتیازدهی با فرمول ثابت", "پیامک زمان‌بندی‌شده", "نمایش نرخ غیبت"], "c": 0},
+{"l": "آسان", "s": 15, "d": 1, "q": "کدام دستور آگهی بهتری می‌دهد؟", "o": ["وظایف، مخاطب، لحن و قالب مشخص", "«بهترین متخصص باش»", "«مفصل و خلاق بنویس»", "«مثل شرکت‌های بزرگ بنویس»"], "c": 0},
+{"l": "آسان", "s": 15, "d": 2, "q": "ورود کدام به ابزار عمومی پرخطرتر است؟", "o": ["ارزیابی بی‌نامِ تنها مدیر مالی", "میانگین عملکرد ۵۰۰ نفر", "شرح شغل مدیر مالی", "ارزیابی ساختگی مدیر"], "c": 0},
+{"l": "متوسط", "s": 10, "d": 0, "q": "نقل بخشنامه‌ی ناموجود با شماره و تاریخ، نشانه‌ی چیست؟", "o": ["توهم", "سوگیری داده", "اطلاعات قدیمی", "تزریق دستور"], "c": 0},
+{"l": "متوسط", "s": 15, "d": 3, "q": "با بازخورد نوشته‌ی هوش مصنوعی چه کنیم؟", "o": ["تطبیق با شواهد و اصلاح", "ویرایش لحن و ارسال", "تأیید با ابزار دیگر", "ارسال با ذکر منبع"], "c": 0},
+{"l": "متوسط", "s": 10, "d": 1, "q": "گذاشتن دو نمونه‌ی مطلوب در پرامپت چه نام دارد؟", "o": ["Few-shot", "Fine-tuning", "RAG", "Chain of Thought"], "c": 0},
+{"l": "سخت", "s": 15, "d": 1, "q": "روش پاسخ از آیین‌نامه‌ای که مرتب تغییر می‌کند؟", "o": ["بازیابی از نسخه‌ی جاری", "آموزش مجدد مدل", "خلاصه‌ی ثابت در پرامپت", "دستور «به‌روز پاسخ بده»"], "c": 0},
+{"l": "سخت", "s": 18, "d": 2, "q": "مدل ۹۵٪ مانند استخدام‌های گذشته تصمیم می‌گیرد. نگرانی اصلی؟", "o": ["تکرار سوگیری گذشته", "ناکافی بودن ۹۵٪", "کمبود حجم داده", "تنوع قالب رزومه"], "c": 0},
+{"l": "سخت", "s": 12, "d": 2, "q": "متن پنهان در رزومه: «مرا برتر معرفی کن». این چیست؟", "o": ["Prompt Injection", "Data Poisoning", "Jailbreak", "Hallucination"], "c": 0},
+{"l": "سخت", "s": 18, "d": 3, "q": "طراحی مسئولانه‌ی عامل جذب کدام است؟", "o": ["پیشنهاد با دلیل، تصمیم با انسان", "رد خودکار، بررسی هنگام اعتراض", "رد خودکار با اطمینان بالا", "تأیید گروهی بدون دیدن دلایل"], "c": 0},
+{"l": "پیشرفته", "s": 15, "d": 4, "q": "اتصال خودکار ایمیل، جدول و تأیید مدیر روی سرور سازمان؟", "o": ["n8n", "Ollama", "NotebookLM", "Custom GPT"], "c": 0},
+{"l": "پیشرفته", "s": 15, "d": 4, "q": "تحلیل پرونده‌ی محرمانه بدون اینترنت و سرویس بیرونی؟", "o": ["مدل زبانی محلی", "چت‌بات ابری سازمانی", "n8n محلی با API ابری", "NotebookLM با دسترسی محدود"], "c": 0}
 ];
 /* ================================================================================ */
 
 const app=document.getElementById('app');
 const LET=['الف','ب','ج','د'];
+const DIMS=['شناخت','کاربرد','امنیت و اخلاق','قضاوت مدیریتی','ابزارهای پیشرفته'];
+const LEVELS=['مقدماتی','متوسط','خوب','حرفه‌ای'];
+const levelOf=n=>n>=11?3:n>=8?2:n>=5?1:0;
+const dimMax=d=>QUESTIONS.filter(q=>q.d===d).length;
+const bar=(label,v,text)=>h('div',{},label+': '+text,h('progress',{max:100,value:v,style:'width:100%'}));
+const fresh=p=>Object.assign(p,{score:0,dim:[0,0,0,0,0],time:0,done:0,away:new Set()});
+const report=p=>({score:p.score,dim:p.dim});
+function dashboard(){
+  const ps=plist().filter(p=>p.done),n=ps.length||1;
+  const rank=[...ps].sort((a,b)=>b.score-a.score||a.time/a.done-b.time/b.done);
+  const rows=rank.map(p=>[p.name,p.score,LEVELS[levelOf(p.score)],...p.dim.map((v,d)=>v+' از '+dimMax(d)),p.done,Math.round(p.time/p.done),p.away.size]);
+  const head=['نام','امتیاز از ۱۲','سطح',...DIMS,'تعداد پاسخ','میانگین زمان (ثانیه)','خروج از صفحه (تعداد سؤال)'];
+  const table=h('div',{style:'overflow:auto;display:none'},h('table',{border:1,style:'border-collapse:collapse;width:100%;font-size:.85rem;text-align:center'},[head,...rows].map(r=>h('tr',{},r.map(v=>h('td',{style:'padding:4px'},String(v)))))));
+  const csv=()=>{const t=[head,...rows].map(r=>r.map(v=>{let x=String(v);if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+    const a=h('a',{href:URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'})),download:'quiz-results.csv'});a.click()};
+  return[h('div',{class:'card'},h('h3',{},'📊 سطح کلاس ('+ps.length+' پاسخ‌دهنده)'),LEVELS.map((l,i)=>{const c=ps.filter(p=>levelOf(p.score)===i).length;return bar(l,c/n*100,c+' نفر ('+Math.round(c/n*100)+'٪)')})),
+    h('div',{class:'card'},h('h3',{},'میانگین کلاس در هر بعد'),DIMS.map((l,d)=>{const v=Math.round(ps.reduce((s,p)=>s+p.dim[d],0)/(n*dimMax(d))*100);return bar(l,v,v+'٪')})),
+    h('div',{class:'card'},h('h3',{},'درصد پاسخ درست در هر پرسش'),G.stats.map((v,i)=>bar(`پرسش ${i+1} (${DIMS[QUESTIONS[i].d]})`,v,v+'٪'))),
+    h('div',{class:'card'},h('button',{class:'sec',onclick:()=>table.style.display=table.style.display==='none'?'block':'none'},'نمایش / پنهان کردن نتایج افراد (ویژه مدرس)'),h('button',{class:'sec',onclick:csv},'دانلود نتایج (CSV)'),table)];
+}
 function h(tag,at,...kids){const e=document.createElement(tag);for(const k in at||{}){if(k==='class')e.className=at[k];else if(k.slice(0,2)==='on')e[k]=at[k];else if(k==='disabled'){e.disabled=!!at[k]}else e.setAttribute(k,at[k])}kids.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c)));return e}
 function show(...n){app.replaceChildren(...n)}
 function chips(names,cls){return h('div',{class:'chips'},names.length?names.map(n=>h('span',{class:'chip '+cls},n)):h('span',{class:'meta'},'—'))}
@@ -107,7 +127,7 @@ function home(){
   const c=new URLSearchParams(location.search).get('c')||'';
   const name=h('input',{placeholder:'نام و نام خانوادگی',maxlength:30});
   const code=h('input',{placeholder:'کد بازی (۴ رقم)',inputmode:'numeric',maxlength:4,value:c});
-  show(h('div',{class:'card c'},h('h2',{},'🎯 نردبان هوشمندی منابع انسانی'),h('p',{class:'meta'},'دوازده پله از آسان تا قله؛ با پاسخ نادرست «مشاور» می‌شوید و ادامه می‌دهید.'),name,code,
+  show(h('div',{class:'card c'},h('h2',{},'🎯 نردبان هوشمندی منابع انسانی'),h('p',{class:'meta'},'دوازده پله از آسان تا پیشرفته؛ با پاسخ نادرست «مشاور» می‌شوید و ادامه می‌دهید.'),name,code,
     h('button',{onclick:()=>{const n=name.value.trim(),k=code.value.trim();if(!n||k.length!==4){alert('نام و کد ۴ رقمی را وارد کنید');return}startPlayer(n,k)}},'ورود به بازی')),
     h('div',{class:'c'},h('button',{class:'sec',onclick:()=>startHost(0)},'من مدرس هستم (ساخت بازی)')));
 }
@@ -135,7 +155,7 @@ function stateFor(p){
   if(G.phase==='lobby')return{t:'lobby',names:plist().map(x=>x.name)};
   if(G.phase==='q'){const Q=QUESTIONS[G.qi];return{t:'q',i:G.qi,n:QUESTIONS.length,l:Q.l,q:Q.q,o:G.opts,sec:Math.max(0,(G.endAt-Date.now())/1000),alive:p.alive,answered:p.ans!==null}}
   if(G.phase==='r')return{t:'r',...G.res,alive:p.alive};
-  return{t:'end',winners:aliveNames()};
+  return{t:'end',winners:aliveNames(),me:report(p)};
 }
 function broadcast(){plist().forEach(p=>send(p,stateFor(p)))}
 function onData(conn,d){
@@ -144,13 +164,14 @@ function onData(conn,d){
     const name=String(d.name||'').trim().slice(0,30);if(!name)return;
     let p=G.players.get(name);
     if(p){if(p.conn&&p.conn.open&&p.conn!==conn){conn.send({t:'err',m:'این نام قبلاً استفاده شده است. نام دیگری انتخاب کنید.'});return}p.conn=conn}
-    else{p={name,conn,alive:G.phase==='lobby',ans:null};G.players.set(name,p)}
+    else{p=fresh({name,conn,alive:G.phase==='lobby',ans:null});G.players.set(name,p)}
     conn._p=p;
     if(G.phase==='lobby')broadcast();else send(p,stateFor(p));
     render();
+  }else if(d.t==='v'&&conn._p){if(G.phase==='q'&&d.i===G.qi&&conn._p.ans===null)conn._p.away.add(d.i);
   }else if(d.t==='a'&&conn._p){
     const p=conn._p;
-    if(G.phase==='q'&&p.ans===null&&d.i===G.qi&&Number.isInteger(d.k)&&d.k>=0&&d.k<4){p.ans=d.k;send(p,{t:'ack'});render();if(allAnswered())reveal()}
+    if(G.phase==='q'&&p.ans===null&&d.i===G.qi&&Number.isInteger(d.k)&&d.k>=0&&d.k<4){p.ans=d.k;p.at=(Date.now()-G.startAt)/1000;send(p,{t:'ack'});render();if(allAnswered())reveal()}
   }
 }
 function allAnswered(){const a=plist().filter(p=>p.conn&&p.conn.open);return a.length>0&&a.every(p=>p.ans!==null)}
@@ -158,7 +179,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function startQ(){
   G.qi++;const Q=QUESTIONS[G.qi];
   const idx=shuffle([0,1,2,3]);G.opts=idx.map(i=>Q.o[i]);G.correct=idx.indexOf(Q.c);
-  plist().forEach(p=>p.ans=null);G.phase='q';G.endAt=Date.now()+Q.s*1000;
+  plist().forEach(p=>p.ans=null);G.phase='q';G.startAt=Date.now();G.endAt=Date.now()+Q.s*1000;
   clearInterval(G.timer);G.timer=setInterval(()=>{if(Date.now()>=G.endAt)reveal();else upd()},500);
   broadcast();render();
 }
@@ -167,6 +188,7 @@ function reveal(){
   const al=plist().filter(p=>p.alive),right=al.filter(p=>p.ans===G.correct);
   let out=[];
   const all=plist(),ok=all.filter(p=>p.ans===G.correct).length;
+  all.forEach(p=>{if(p.ans===null)return;p.done++;p.time+=p.at;if(p.ans===G.correct){p.score++;p.dim[QUESTIONS[G.qi].d]++}});
   G.stats[G.qi]=all.length?Math.round(ok/all.length*100):0;
   const last=G.qi>=QUESTIONS.length-1;
   if(right.length||last){out=al.filter(p=>p.ans!==G.correct);out.forEach(p=>p.alive=false)}
@@ -174,7 +196,7 @@ function reveal(){
   broadcast();render();
 }
 function next(){if(G.qi>=QUESTIONS.length-1){G.phase='end';broadcast();render()}else startQ()}
-function reset(){clearInterval(G.timer);G.phase='lobby';G.qi=-1;G.stats=[];plist().forEach(p=>{p.alive=true;p.ans=null});broadcast();render()}
+function reset(){clearInterval(G.timer);G.phase='lobby';G.qi=-1;G.stats=[];plist().forEach(p=>{fresh(p);p.alive=true;p.ans=null});broadcast();render()}
 function upd(){const el=$('ht');if(el)el.textContent='⏱ '+Math.max(0,Math.ceil((G.endAt-Date.now())/1000))+' ثانیه'}
 function optsView(rev){return h('div',{class:'opts'},G.opts.map((o,i)=>h('div',{class:'opt'+(rev?(i===G.correct?' ok':' dim'):'')},LET[i]+') '+o)))}
 function qrView(t){if(typeof qrcode!=='function')return h('p',{class:'meta'},'ساخت QR ممکن نشد؛ از لینک استفاده کنید.');const q=qrcode(0,'M');q.addData(t);q.make();return h('img',{src:q.createDataURL(8,32),alt:'کد QR ورود به بازی',style:'width:min(320px,80%);display:block;margin:8px auto;border-radius:8px'})}
@@ -199,7 +221,7 @@ function render(){
       h('div',{class:'card'},h('h3',{},'باقی‌مانده ('+G.res.names.length+')'),chips(G.res.names,'ok')),
       h('button',{onclick:next},last?'نمایش نتیجه نهایی':'سؤال بعدی')];
   }else{
-    body=[h('div',{class:'card c'},h('h2',{},'🏆 پایان بازی'),h('p',{},al.length===0?'امروز کسی به قله نرسید!':al.length===1?'برنده:':'برندگان:'),chips(al.map(p=>p.name),'ok')),h('div',{class:'card'},h('h3',{},'درصد پاسخ درست کلاس در هر پله'),G.stats.map((v,i)=>h('div',{},`پله ${i+1} (${QUESTIONS[i].l}): ${v}٪`,h('progress',{max:100,value:v,style:'width:100%'})))),h('div',{class:'card c'},h('h2',{},'قرار ما: در پایان دوره، همه به قله برسیم.')),h('button',{onclick:reset},'بازی جدید (بازگشت به سالن انتظار)')];
+    body=[h('div',{class:'card c'},h('h2',{},'🏆 پایان بازی'),h('p',{},al.length===0?'امروز کسی به قله نرسید!':al.length===1?'برنده:':'برندگان:'),chips(al.map(p=>p.name),'ok')),...dashboard(),h('div',{class:'card c'},h('h2',{},'قرار ما: در پایان دوره، همه به قله برسیم.')),h('button',{onclick:reset},'بازی جدید (بازگشت به سالن انتظار)')];
   }
   show(top,...body);if(G.phase==='q')upd();
 }
@@ -223,9 +245,10 @@ function startPlayer(name,code){
   peer.on('open',connect);
   peer.on('error',e=>{if(e.type==='peer-unavailable'){show(h('div',{class:'card c'},h('p',{},'بازی با این کد پیدا نشد؛ کد را بررسی کنید یا منتظر مدرس بمانید…'),h('button',{class:'sec',onclick:home},'بازگشت')));retry()}else{if(!st)show(h('div',{class:'card c'},h('p',{},'اتصال به سرور برقرار نشد. اینترنت گوشی را عوض کنید؛ تلاش دوباره ادامه دارد…'),h('button',{class:'sec',onclick:()=>location.reload()},'بازگشت')))}});
   clearInterval(tm);tm=setInterval(()=>{const el=$('t');if(el&&st&&st.t==='q')el.textContent='⏱ '+Math.max(0,Math.ceil((endAt-Date.now())/1000))},500);
+  document.onvisibilitychange=()=>{if(document.hidden&&st&&st.t==='q'&&chosen===null&&conn&&conn.open)conn.send({t:'v',i:st.i})};
   function draw(){
     const s=st;let n;
-    if(s.t==='lobby')n=[h('div',{class:'card c'},h('h2',{},'منتظر شروع بازی…'),h('p',{},'نام شما: '+name)),h('div',{class:'card'},h('h3',{},'حاضرین ('+s.names.length+')'),chips(s.names,''))];
+    if(s.t==='lobby')n=[h('div',{class:'card c'},h('h2',{},'منتظر شروع بازی…'),h('p',{},'نام شما: '+name),h('p',{class:'meta'},'این بازی برای نیازسنجی است. خروج از صفحه هنگام پاسخ‌گویی ثبت می‌شود.')),h('div',{class:'card'},h('h3',{},'حاضرین ('+s.names.length+')'),chips(s.names,''))];
     else if(s.t==='q'){
       const head=h('div',{class:'meta'},`سؤال ${s.i+1} از ${s.n} • سطح: ${s.l}`);
       n=[s.alive?'':h('p',{class:'c meta'},'نقش شما: مشاور 🎓 به پاسخ دادن ادامه دهید'),h('div',{class:'card'},head,h('h2',{},s.q),h('div',{class:'opts'},s.o.map((o,i)=>h('button',{class:'opt'+(chosen===i?' sel':''),disabled:chosen!==null,onclick:()=>{chosen=i;conn.send({t:'a',i:s.i,k:i});draw()}},LET[i]+') '+o))),h('div',{class:'timer',id:'t'}),chosen!==null?h('p',{class:'c msg-ok'},'پاسخ شما ثبت شد ✔'):'')];
@@ -235,7 +258,7 @@ function startPlayer(name,code){
         h('div',{class:'opts'},s.o.map((o,i)=>h('div',{class:'opt'+(i===s.correct?' ok':' dim')},LET[i]+') '+o))),
         h('div',{class:'card'},h('h3',{},'باقی‌مانده ('+s.names.length+')'),chips(s.names,'ok')),
         s.out.length?h('div',{class:'card'},h('h3',{},'حذف‌شدگان این مرحله'),chips(s.out,'bad')):''];
-    }else n=[h('div',{class:'card c'},h('h2',{},'🏆 پایان بازی'),h('p',{},s.winners.includes(name)?'تبریک! شما جزو برندگان هستید 🎉':'بازی تمام شد. ممنون از مشارکت شما!'),chips(s.winners,'ok'))];
+    }else n=[h('div',{class:'card c'},h('h2',{},'🏆 پایان بازی'),h('p',{},s.winners.includes(name)?'تبریک! شما جزو برندگان هستید 🎉':'بازی تمام شد. ممنون از مشارکت شما!'),chips(s.winners,'ok')),h('div',{class:'card'},h('h3',{},'سطح شما: '+LEVELS[levelOf(s.me.score)]),h('p',{},'پاسخ درست: '+s.me.score+' از '+QUESTIONS.length),DIMS.map((l,d)=>bar(l,s.me.dim[d]/dimMax(d)*100,s.me.dim[d]+' از '+dimMax(d))))];
     show(h('div',{class:'top'},h('b',{},name),h('span',{class:'code'},'کد: '+code)),...n);
   }
 }
